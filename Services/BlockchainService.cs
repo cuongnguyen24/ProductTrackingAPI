@@ -6,6 +6,7 @@ using Nethereum.Hex.HexTypes;
 using ProductTrackingAPI.Configuration;
 using ProductTrackingAPI.Models;
 using Microsoft.Extensions.Options;
+using System.Numerics;
 
 namespace ProductTrackingAPI.Services
 {
@@ -62,14 +63,14 @@ namespace ProductTrackingAPI.Services
             try
             {
                 var getProductHistoryFunction = _contract.GetFunction("getProductHistory");
-                var history = await getProductHistoryFunction.CallDeserializingToObjectAsync<ProductHistoryResult>(productId);
-                
-                return history.Steps.Select(step => new TrackingStep
+                var steps = await getProductHistoryFunction.CallAsync<List<ContractTrackingStep>>(productId);
+
+                return steps.Select(step => new TrackingStep
                 {
                     ProductId = step.ProductId,
                     Location = step.Location,
                     Action = step.Action,
-                    Timestamp = (long)step.Timestamp.Value,
+                    Timestamp = (long)step.Timestamp,
                     Actor = step.Actor,
                     Notes = step.Notes
                 }).ToList();
@@ -97,24 +98,34 @@ namespace ProductTrackingAPI.Services
         {
             try
             {
+                // Tránh decode lỗi khi chưa có lịch sử
+                var length = await GetHistoryLengthAsync(productId);
+                if (length <= 0)
+                {
+                    return null;
+                }
+
                 var getLastStepFunction = _contract.GetFunction("getLastStep");
-                var lastStep = await getLastStepFunction.CallDeserializingToObjectAsync<ContractTrackingStep>(productId);
-                
+                var lastStep = await getLastStepFunction.CallAsync<ContractTrackingStep>(productId);
+
                 return new TrackingStep
                 {
                     ProductId = lastStep.ProductId,
                     Location = lastStep.Location,
                     Action = lastStep.Action,
-                    Timestamp = (long)lastStep.Timestamp.Value,
+                    Timestamp = (long)lastStep.Timestamp,
                     Actor = lastStep.Actor,
                     Notes = lastStep.Notes
                 };
             }
             catch (Exception ex)
             {
-                if (ex.Message.Contains("No tracking history found"))
+                // Một số RPC/ABI có thể ném lỗi decode khi dữ liệu rỗng → coi như không có lịch sử
+                if (ex.Message.Contains("No tracking history") || ex.Message.Contains("buffer") || ex.Message.Contains("Index and count"))
+                {
                     return null;
-                    
+                }
+
                 throw new Exception($"Failed to get last step: {ex.Message}", ex);
             }
         }
@@ -124,8 +135,8 @@ namespace ProductTrackingAPI.Services
             try
             {
                 var getHistoryLengthFunction = _contract.GetFunction("getHistoryLength");
-                var length = await getHistoryLengthFunction.CallAsync<Nethereum.Hex.HexTypes.HexBigInteger>(productId);
-                return (int)length.Value;
+                var length = await getHistoryLengthFunction.CallAsync<BigInteger>(productId);
+                return (int)length;
             }
             catch (Exception ex)
             {
@@ -243,7 +254,7 @@ namespace ProductTrackingAPI.Services
         public string Action { get; set; } = string.Empty;
 
         [Parameter("uint256", "timestamp", 4)]
-        public HexBigInteger Timestamp { get; set; } = new HexBigInteger(0);
+        public BigInteger Timestamp { get; set; } = BigInteger.Zero;
 
         [Parameter("string", "actor", 5)]
         public string Actor { get; set; } = string.Empty;
