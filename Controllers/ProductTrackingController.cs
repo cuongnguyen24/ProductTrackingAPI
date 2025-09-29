@@ -85,17 +85,15 @@ namespace ProductTrackingAPI.Controllers
 
                 _logger.LogInformation($"Getting history for product {productId}");
 
-                var exists = await _blockchainService.ProductExistsAsync(productId);
-                if (!exists)
+                var history = await _blockchainService.GetProductHistoryAsync(productId);
+                var totalSteps = history.Count;
+                if (totalSteps == 0)
                 {
                     return NotFound(ApiResponse<ProductHistoryResponse>.ErrorResponse(
                         "Product not found",
                         "No tracking history found for this product"
                     ));
                 }
-
-                var history = await _blockchainService.GetProductHistoryAsync(productId);
-                var totalSteps = await _blockchainService.GetHistoryLengthAsync(productId);
 
                 var response = new ProductHistoryResponse
                 {

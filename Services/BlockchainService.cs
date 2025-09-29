@@ -38,19 +38,17 @@ namespace ProductTrackingAPI.Services
             try
             {
                 var addTrackingStepFunction = _contract.GetFunction("addTrackingStep");
-                
+
                 var gasEstimate = await addTrackingStepFunction.EstimateGasAsync(productId, location, action, actor, notes);
-                var gasPrice = await _web3.Eth.GasPrice.SendRequestAsync();
-                
-                var transactionReceipt = await addTrackingStepFunction.SendTransactionAndWaitForReceiptAsync(
+
+                // Gửi giao dịch không chờ receipt để tránh RPC chặn eth_getTransactionReceipt
+                var txHash = await addTrackingStepFunction.SendTransactionAsync(
                     _account.Address,
-                    new HexBigInteger(gasEstimate.Value * 2), // Tăng gas limit để đảm bảo
-                    new HexBigInteger(gasPrice.Value),
+                    new HexBigInteger(gasEstimate.Value * 2),
                     new HexBigInteger(0),
-                    CancellationToken.None,
                     productId, location, action, actor, notes);
 
-                return transactionReceipt.TransactionHash;
+                return txHash;
             }
             catch (Exception ex)
             {
@@ -77,6 +75,13 @@ namespace ProductTrackingAPI.Services
             }
             catch (Exception ex)
             {
+                // Nếu RPC từ chối eth_call (rate limit/chặn logs), trả về danh sách rỗng để controller xử lý 404
+                if (ex.Message.Contains("eth_call", StringComparison.OrdinalIgnoreCase) ||
+                    ex.Message.Contains("Error occurred when trying to send rpc requests", StringComparison.OrdinalIgnoreCase))
+                {
+                    return new List<TrackingStep>();
+                }
+
                 throw new Exception($"Failed to get product history: {ex.Message}", ex);
             }
         }
