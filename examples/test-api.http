@@ -1,0 +1,107 @@
+### Test API Endpoints for Product Tracking
+
+### Variables
+@baseUrl = https://localhost:7000
+@productId = PROD001
+
+### 1. Add Production Step
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "location": "Nhà máy A - Hà Nội",
+  "action": "Sản xuất",
+  "actor": "Công nhân A",
+  "notes": "Sản phẩm được sản xuất thành công, đạt chuẩn chất lượng"
+}
+
+### 2. Add Transportation Step
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "location": "Kho trung tâm - TP.HCM",
+  "action": "Vận chuyển",
+  "actor": "Tài xế B",
+  "notes": "Vận chuyển an toàn, nhiệt độ bảo quản 2-8°C, thời gian 24h"
+}
+
+### 3. Add Storage Step
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "location": "Kho lạnh - Quận 12, TP.HCM",
+  "action": "Nhập kho",
+  "actor": "Quản kho C",
+  "notes": "Nhập kho lạnh, nhiệt độ -18°C, hạn sử dụng 12 tháng"
+}
+
+### 4. Add Distribution Step
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "location": "Cửa hàng ABC - Quận 1, TP.HCM",
+  "action": "Xuất kho",
+  "actor": "Nhân viên D",
+  "notes": "Xuất kho để bán lẻ, kiểm tra hạn sử dụng còn 11 tháng"
+}
+
+### 5. Add Sales Step
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "location": "Cửa hàng ABC - Quận 1, TP.HCM",
+  "action": "Bán hàng",
+  "actor": "Nhân viên E",
+  "notes": "Bán cho khách hàng, hóa đơn số HD001, ngày 25/12/2023"
+}
+
+### 6. Get Product History
+GET {{baseUrl}}/api/ProductTracking/history/{{productId}}
+
+### 7. Get Last Step
+GET {{baseUrl}}/api/ProductTracking/last-step/{{productId}}
+
+### 8. Check if Product Exists
+GET {{baseUrl}}/api/ProductTracking/exists/{{productId}}
+
+### 9. Get History Count
+GET {{baseUrl}}/api/ProductTracking/count/{{productId}}
+
+### 10. Test with Different Product
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "PROD002",
+  "location": "Nhà máy B - Đà Nẵng",
+  "action": "Sản xuất",
+  "actor": "Công nhân F",
+  "notes": "Sản phẩm thực phẩm hữu cơ, không chất bảo quản"
+}
+
+### 11. Get History for PROD002
+GET {{baseUrl}}/api/ProductTracking/history/PROD002
+
+### 12. Test Error Case - Empty Product ID
+POST {{baseUrl}}/api/ProductTracking/add-step
+Content-Type: application/json
+
+{
+  "productId": "",
+  "location": "Test Location",
+  "action": "Test Action",
+  "actor": "Test Actor",
+  "notes": "This should fail"
+}
+
+### 13. Test Error Case - Non-existent Product
+GET {{baseUrl}}/api/ProductTracking/history/NONEXISTENT

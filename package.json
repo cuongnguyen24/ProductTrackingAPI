@@ -1,0 +1,21 @@
+{
+  "name": "product-tracking-deploy",
+  "version": "1.0.0",
+  "description": "Deployment scripts for Product Tracking Smart Contract",
+  "main": "deploy/deploy.js",
+  "scripts": {
+    "deploy:sepolia": "npx hardhat run deploy/deploy.js --network sepolia",
+    "deploy:mumbai": "npx hardhat run deploy/deploy.js --network mumbai",
+    "compile": "npx hardhat compile",
+    "test": "npx hardhat test",
+    "test:connection": "npx hardhat run scripts/test-connection.js --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0",
+    "dotenv": "^16.3.1"
+  },
+  "dependencies": {
+    "ethers": "^6.8.0"
+  }
+}
